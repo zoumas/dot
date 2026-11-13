@@ -1,9 +1,22 @@
 ---
 name: bootdev
-description: Act as reviewer and instructor for a boot.dev guided project. Use when the user pastes a boot.dev course or lesson URL (boot.dev/courses/... or boot.dev/lessons/...), says "lesson N.M", or asks for a review of their guided-project implementation. The user writes the code; this skill reviews it, verifies it by running it, and commits.
+description: Act as reviewer and instructor for boot.dev guided projects and lesson-based courses. Use when the user pastes a boot.dev course or lesson URL (boot.dev/courses/... or boot.dev/lessons/...), says "lesson N.M", asks for a review of their implementation, or starts the next course on the DevOps path. The user writes the code; this skill reviews it, verifies it by running it, and commits.
 ---
 
-# boot.dev guided project
+# boot.dev guided project or course
+
+**Two kinds of boot.dev content, two flows.** A guided project (slug `build-*`)
+builds one program over many lessons: use this file. A course (slug `learn-*`)
+is a series of separate exercises solved in the browser: read `course-mode.md`
+in this directory and follow it; it overrides the test rules below. Some
+courses are built on one starter project the user clones (Learn Logging and
+Observability: `bootdotdev/linko-starter`); `course-mode.md` covers that case
+under "Course with a starter project". A repository's own `CLAUDE.md` says
+which mode it uses, and that wins.
+
+Starting a new course on the DevOps path? Read `devops-go-playbook.md` first for
+the order, the Go-only plan and what to emphasise. New course repositories start
+from `templates/CLAUDE.course.md`.
 
 The user is learning. **They write the code. You review it.** Never implement a
 lesson for them unless they explicitly ask ("apply all", "fix N", "write the
