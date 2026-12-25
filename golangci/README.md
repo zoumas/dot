@@ -25,4 +25,6 @@ fields apart on purpose and ignore the report for that struct.
 
 ## Dependencies
 
-golangci-lint v2.15.0 or newer (the Mason copy, or `~/.local/bin`).
+golangci-lint v2.15.0 or newer, installed by Mason (see the `nvim` package).
+The `zsh` package puts Mason's bin on `PATH`, so the shell uses the same copy
+as Neovim.

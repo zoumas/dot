@@ -1,33 +1,11 @@
 -- Config names golangci-lint looks for in a project.
 local golangci_configs = { ".golangci.yml", ".golangci.yaml", ".golangci.toml", ".golangci.json" }
 
+-- Mason owns every Go tool, gopls included (the lang.go extra's default).
+-- Mason builds gopls with the local Go toolchain; golangci-lint is the
+-- upstream release binary. The zsh package puts Mason's bin on PATH, so the
+-- shell runs the same binaries as the editor.
 return {
-  {
-    "neovim/nvim-lspconfig",
-    opts = {
-      servers = {
-        -- gopls comes from the system package manager rather than Mason, so
-        -- it's enabled immediately instead of waiting on Mason's async install.
-        -- `mason = false` only stops new installs: a copy Mason installed
-        -- earlier still shadows the system one, because Mason puts its bin
-        -- first on PATH. gopls type-checks with the go/types of the Go that
-        -- built it, so an old copy rejects newer language features.
-        gopls = { mason = false },
-      },
-    },
-  },
-  {
-    -- golangci-lint comes from the system package manager, like gopls. The
-    -- LazyVim Go extra installs it through Mason, and Mason puts its bin first
-    -- on PATH, so a stale Mason copy would shadow the system one. A
-    -- golangci-lint older than the Go toolchain cannot read its export data.
-    "mason-org/mason.nvim",
-    opts = function(_, opts)
-      opts.ensure_installed = vim.tbl_filter(function(tool)
-        return tool ~= "golangci-lint"
-      end, opts.ensure_installed or {})
-    end,
-  },
   {
     -- Report structs whose field order wastes memory to padding. See the
     -- golangci package for the configs.

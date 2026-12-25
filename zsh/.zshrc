@@ -84,6 +84,11 @@ export MANPAGER="sh -c 'col -bx | bat -l man -p'"
 export GOBIN="$HOME/.local/bin"
 export PATH="$HOME/.local/bin:$PATH"
 
+# Mason (Neovim) owns the Go dev tools: gopls, golangci-lint, gofumpt,
+# goimports, dlv. Put its bin first, as Neovim does, so the shell and the
+# editor run the same binaries.
+export PATH="${XDG_DATA_HOME:-$HOME/.local/share}/nvim/mason/bin:$PATH"
+
 # fzf: use fd for listing, bat/eza for previews
 export FZF_DEFAULT_COMMAND='fd --type f --hidden --exclude .git'
 export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"

@@ -22,11 +22,13 @@ Neovim configuration, based on the official
   docs](https://www.lazyvim.org/configuration/extras)). This wires up
   `gopls`, `gofumpt`/`goimports` formatting, `golangci-lint` linting,
   `nvim-dap-go` debugging (via `delve`), and `neotest-golang` test running.
-  `lua/plugins/go.lua` additionally sets `mason = false` for `gopls`,
-  since it's expected to come from `go install` (see the `zsh` package's
-  `GOBIN`) rather than Mason's own async install-then-enable — without
-  that, `gopls` silently never attaches until Mason finishes installing
-  its own copy.
+  Mason installs and updates all of these tools, `gopls` included. Mason
+  builds `gopls`, `gofumpt`, `goimports` and `delve` with `go install`, so
+  they use the local Go toolchain; `golangci-lint` is the upstream release
+  binary. The `zsh` package puts Mason's bin on the shell's `PATH` too, so
+  the terminal and the editor run the same binaries. On a fresh machine,
+  `gopls` attaches only after Mason's first async install finishes;
+  install the tools up front to avoid that (see Dependencies).
 
   These extras were enabled by editing `lazy.lua` directly rather than
   through the `:LazyExtras` UI, so `lazyvim.json`'s `extras` list stays
@@ -47,10 +49,19 @@ reproducibility — don't hand-edit it, it's rewritten by `:Lazy`.
 sudo pacman -S neovim git ripgrep fd fzf base-devel tree-sitter-cli
 ```
 
-For Go support: the `go` toolchain itself (`sudo pacman -S go`), plus
-`go install golang.org/x/tools/gopls@latest` (see the `zsh` package's
-`GOBIN`/`PATH` setup, which puts it on `PATH`). `gofumpt`/`goimports`/
-`golangci-lint`/`delve` are installed automatically by Mason on first use.
+For Go support: the `go` toolchain itself (`sudo pacman -S go`). Mason
+installs `gopls`/`gofumpt`/`goimports`/`golangci-lint`/`delve` on first
+use. To install them up front, before the first interactive start:
+
+```sh
+nvim --headless "+Lazy! load mason.nvim" \
+  "+MasonInstall gopls gofumpt goimports golangci-lint delve" +qa
+```
+
+Update them with `:MasonUpdate`, then `U` in `:Mason`. Check which copy
+runs with `which gopls golangci-lint` in the shell and
+`:lua print(vim.fn.exepath("gopls"))` in Neovim; both should point into
+`~/.local/share/nvim/mason/bin`.
 
 A [Nerd Font](https://www.nerdfonts.com/) is required for icons to render
 correctly — the terminal already provides one (see the `ghostty` package).

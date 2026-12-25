@@ -44,8 +44,13 @@ Shell configuration, modeled on
   `extended_history` (timestamps), `hist_expire_dups_first`,
   `hist_reduce_blanks`.
 - `GOBIN=$HOME/.local/bin`, with `~/.local/bin` prepended to `PATH` — Go
-  binaries from `go install` (e.g. `gopls`) land there instead of the
-  default `~/go/bin`, alongside other user-local binaries.
+  binaries from `go install` land there instead of the default `~/go/bin`,
+  alongside other user-local binaries.
+- Mason's bin (`~/.local/share/nvim/mason/bin`) prepended to `PATH`, ahead
+  of `~/.local/bin`. Mason owns the Go dev tools (`gopls`, `golangci-lint`,
+  `gofumpt`, `goimports`, `dlv`; see the `nvim` package), and Neovim puts
+  the same directory first on its own `PATH`, so the shell and the editor
+  run the same binaries. Do not `go install` a second copy of these tools.
 
 Not carried over from zensh: the macOS Homebrew conditional block (dead
 code on Linux), and the plain `ls`/`vim`/`c` aliases (removed — superseded
