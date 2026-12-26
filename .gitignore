@@ -2,9 +2,10 @@
 *~
 .DS_Store
 
-# wayle regenerates these for editor validation on every start
+# wayle generates these at runtime (schemas for editor validation, runtime state)
 wayle/.config/wayle/schema.json
 wayle/.config/wayle/themes/schema.json
+wayle/.config/wayle/runtime.toml
 
 # Machine-local git identities — work name/email, never published.
 # Live in $HOME today; ignored here in case they are ever stowed into the repo.
