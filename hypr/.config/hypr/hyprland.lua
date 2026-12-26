@@ -5,6 +5,47 @@
 ---- MONITORS ----
 ------------------
 
+-- Catch-all for any unknown display (projectors, conference-room screens):
+-- extend at the display's preferred mode, and hand it workspace 1 (see the
+-- monitor.added hook below). Named rules below take precedence, so known
+-- monitors keep their own layout. Add `mirror = "eDP-1"` to mirror instead.
+hl.monitor({
+	output = "",
+	mode = "preferred",
+	position = "auto",
+	scale = 1,
+})
+
+-- Displays with their own rule below; anything else is "unknown".
+local knownMonitors = {
+	"eDP-1",
+	"DELL U2724DE",
+	"DELL U2520D",
+	"DELL P2422HE",
+	"43FHD_LCD_TV",
+}
+
+local function isKnownMonitor(m)
+	for _, k in ipairs(knownMonitors) do
+		if m.name == k or (m.description or ""):find(k, 1, true) then
+			return true
+		end
+	end
+	return false
+end
+
+-- Presentation workspace: plugging in an unknown display moves workspace 1
+-- onto it, so slides go there while the laptop keeps everything else.
+-- Unplugging returns the workspace to the laptop automatically.
+local presentationWorkspace = 1
+hl.on("monitor.added", function(m)
+	if m and not isKnownMonitor(m) then
+		hl.dispatch(hl.dsp.workspace.move({ workspace = presentationWorkspace, monitor = m.name }))
+		-- Show it there; without this the new display opens on a fresh empty one.
+		m:set_workspace(presentationWorkspace)
+	end
+end)
+
 -- Desktop: forced 120Hz, matched by description so it survives being
 -- replugged into a different port.
 hl.monitor({
