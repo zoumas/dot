@@ -39,7 +39,7 @@ has not been checked.
 | 5 | Learn Object Oriented Programming | course | Python | Later, or skip: Learn Go chapters 5, 6 and 15 already cover encapsulation, interfaces, embedding and generics. |
 | 6 | Build Asteroids | project | Python, Pygame | Later: Go rewrite in project mode with a Go 2D game library such as Ebitengine. |
 | 7 | Personal Project 1 | project | any | Go. Pick something from the user's domain, for example a CAN log or MQTT traffic analyser. |
-| 8 | **Learn Go** | course | Go | **Done 2026-11-11.** Repo `learn-go`, notes page published as an Artifact. |
+| 8 | **Learn Go** | course | Go | **Done 2026-11-11** (first run, now private `learn-go-backup`). **Redone 2026-12-30** from scratch in public `learn-go`, certificate in its README, notes page as an Artifact. |
 | 9 | Learn HTTP Clients | course | Go | Course mode. Postponed: Learn Logging and Observability was taken first. |
 | 10 | Learn SQL | course | SQL | Course mode. Compare with Postgres and Aurora where behavior differs. |
 | 11 | Learn HTTP Servers | course | Go | Course or project mode, depending on how the course is built. Check at bootstrap. |
@@ -79,7 +79,8 @@ against the actual lessons before relying on it.
 - **AWS:** VPC, subnets, security groups, IAM policies and roles, ECS and
   Lambda. Skip IoT Core and RDS basics.
 - **CI/CD:** the same gates as these repos (`gofmt -l .`, `go vet`,
-  `go test -race`), golangci-lint pinned to a version built with the same Go,
+  `go test -race`), golangci-lint pinned to a release new enough for the Go
+  version (v2.15.0+ for Go 1.27; a rebuild does not help),
   `govulncheck ./...`, module and build caches.
 - **Kubernetes:** probes, resource requests and limits against `GOMEMLIMIT` and
   `GOMAXPROCS`, graceful termination with `SIGTERM` and a shutdown deadline.
@@ -100,7 +101,14 @@ against the actual lessons before relying on it.
 - Use `testing/synctest` (Go 1.25+) to turn sleep-based course tests into
   millisecond tests without changing what they check.
 - Keep `CLAUDE.md` current, including tooling versions, so a session on another
-  machine starts with the same rules.
+  machine starts with the same rules. The redo moved between a desktop and a
+  laptop mid-course (chapters 4 to 13 on the laptop); the repo, its
+  `CLAUDE.md` and the notes carried everything needed to resume at 14.1.
+- Measure in the scratchpad with its own `GOCACHE`, and gate every note claim
+  on a run. A claim first written as "reasoned" was often cheap to measure and
+  sometimes wrong; measuring before committing avoids amend churn.
+- Fetch the lesson in a subagent while reading the files and running the gates
+  in parallel; the two do not depend on each other.
 
 ## After the Go courses
 

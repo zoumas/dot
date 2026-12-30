@@ -4,9 +4,19 @@ Course mode is for boot.dev **courses**: lesson-by-lesson exercises that the use
 solves in the browser and copies into a repository. Guided projects (one program
 built over many lessons) use the main `SKILL.md` flow instead.
 
-Distilled from the Learn Go course (`github.com/zoumas/learn-go`, 148 lessons,
-completed 2026-11-11). Every rule below exists because something went wrong
-without it.
+Distilled from the Learn Go course: a first run (private
+`github.com/zoumas/learn-go-backup`, 148 lessons, completed 2026-11-11) and a
+second run from scratch (public `github.com/zoumas/learn-go`, completed
+2026-12-30). Every rule below exists because something went wrong without it.
+
+## Redoing a course
+
+A second run starts from an empty repository. Read the first run's repository
+for conventions only (layout, commit format, gates). Do not copy its solutions
+or notes: every note is written fresh and measured again on the current
+toolchain. The second Learn Go run found first-run numbers that no longer held
+(binary sizes, idle memory, benchmark ratios) and new behavior (Go 1.27 generic
+methods, new error texts).
 
 ## How to tell the modes apart
 
@@ -90,10 +100,16 @@ output matters, and wait for the screenshots on a quiz before committing.
 
 ## Review a code lesson
 
-1. Fetch the lesson text. In parallel: `git status --short`, then `cat -A` every
-   new file, so whitespace and tabs are exact.
-2. Gates: `gofmt -l .` silent, `go vet ./...`, `go test -race ./...`,
-   `golangci-lint run ./chNN/...`. Run the race detector on anything with
+1. Fetch the lesson text. In parallel: `git status --short`, then
+   `command cat -A` every new file, so whitespace and tabs are exact. On this
+   machine `cat` is an alias for `bat`, and `bat -A` shows non-ASCII as
+   `\u{1f43b}`-style escapes, which made a literal emoji look like an invalid Go
+   escape (Learn Go 2.5). Use `command cat -A` or `od -c` when bytes matter.
+2. Gates: `test -z "$(gofmt -l .)"`, `go vet ./...`, `go test -race ./...`,
+   `golangci-lint run --max-same-issues 0 --max-issues-per-linter 0 ./...`. The
+   default limits (3 and 50) hide repeated issues: a fourth identical S1021 in
+   Learn Go 1.3 did not show without the flags. Chain the gates with `&&`; a
+   chain with `;` let a gofmt failure through to a commit (1.11). Run the race detector on anything with
    goroutines even when the course test passes: the browser runs Go as
    WebAssembly, where `-race` does not exist, so course code can ship with races
    (Learn Go 13.3 did).
@@ -108,8 +124,15 @@ output matters, and wait for the screenshots on a quiz before committing.
 
 ## What is not a finding in course mode
 
-- Style warnings from starter or test code (`var x T = v` gives ST1023, an
-  `if`/`else if` chain gives QF1003). Mention once, then leave them.
+- Style warnings from the shape the course asks for: starter code, the lesson's
+  required form, or boot.dev's own test files (`var x T = v` gives ST1023, `var
+  x int` then `x = 1` gives S1021, an `if`/`else if` chain gives QF1003). Keep
+  the lint gate green by silencing each on its line with
+  `//nolint:staticcheck // <check>: <why the course wants it>`, run `gofmt -w`
+  (it realigns trailing comments), and mention it in the notes. In test files the
+  explicit type is often the test's compile-time check of a return type
+  (Learn Go 15.7, 15.8). When the fetched page hides the starter, ask the user
+  whether the shape came from the starter before adding `nolint` (2.6).
 - Missing tests. **Do not suggest extra tests** in course mode; the course
   supplies its own. This overrides the "unit tests for every lesson" rule in
   `SKILL.md`. Copy the course's test file in when it exists.
@@ -145,14 +168,24 @@ then `Notes:`.
 ## Tooling traps seen in Learn Go
 
 - golangci-lint older than the Go toolchain fails with
-  `export data version 5 is greater than maximum supported version 4`. Use a
-  build made with the same Go.
+  `export data version 5 is greater than maximum supported version 4`. The
+  export-data reader is compiled into golangci-lint from `golang.org/x/tools`,
+  so only a newer release fixes it (v2.15.0+ for Go 1.27), not a rebuild with a
+  newer Go. Mason owns gopls, golangci-lint, gofumpt, goimports and dlv; the dot
+  repo puts Mason's bin first on `PATH`. Do not install a second copy.
 - gopls built with an older Go rejects newer syntax in the editor while the CLI
   compiles fine. Check `go version $(which gopls)` and the Mason copy.
 - A CLI lesson that runs `go mod init` inside the repo creates a nested module.
   `go vet ./...` from the root skips it silently, so run the gates inside it.
 - Background commands that fetch modules can hang offline. Prefer measuring
   with code already in the module cache.
+- Never run `go clean -cache` for a measurement: it wipes the user's build
+  cache. Set `GOCACHE` to a directory in the scratchpad instead, which also
+  gives honest cold-build timings.
+- Linters worth suggesting, each found by a measured note in Learn Go, none on by
+  default: govet's `shadow` (an `err` shadowed in an `if` init, 3.2),
+  `predeclared` (a type parameter named `int`, 15.6), `exhaustive` (a missing
+  case in a switch over a named type, 16.2). Suggest; the user decides.
 
 ## End of course
 
@@ -162,7 +195,11 @@ then `Notes:`.
    reproduces it byte for byte). Write the output to the scratchpad, read every
    chapter file, then publish it with the Artifact tool. The notes may contain
    U+FFFD on purpose; the script writes it as `&#xFFFD;`, because the Artifact
-   tool rejects a raw one.
+   tool rejects a raw one. With the file-based publisher (`publish_files`),
+   build with `--standalone`, since a page must start with `<!DOCTYPE html>`,
+   and add a `<meta name="claude:search" content="...">` line after `<title>`
+   (the template has none). The 2026-12-30 build: 17 chapters, 148 lessons,
+   425 measured claims, 315 KB. Artifacts start private; the user shares.
 3. Update `CLAUDE.md`'s progress line, and add the certificate to the README if
    the user has one.
 4. Update this file and `devops-go-playbook.md` with what the course taught
