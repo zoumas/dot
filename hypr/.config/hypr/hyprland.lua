@@ -116,6 +116,10 @@ end)
 
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
+-- GTK 4.20+ on Wayland leaves dead keys to an input method. None runs here, so
+-- use GTK's built-in one; without it Greek accents fail in Ghostty. Remove this
+-- if fcitx5 or ibus is installed.
+hl.env("GTK_IM_MODULE", "simple")
 
 -----------------------
 ---- LOOK AND FEEL ----
